@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Opinion & Discussion Hub — 3 English Topics</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    /* Smooth scrolling for anchor jumps */
+    html {
+      scroll-behavior: smooth;
+    }
+    /* Subtle custom scrollbar for chat transcript */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* Fade animation on tab switch */
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-slide {
+      animation: fadeSlideIn 0.28s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container (No alert()/confirm()) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Header -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div id="brand-icon" class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-sm transition-colors duration-300">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">Discussion Hub</h1>
+            <p class="text-xs text-slate-500">Read the conversations with Vietnamese translations and switch perspectives</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Switchable Topic Tabs -->
+      <nav aria-label="Topics" class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <button data-tab="cities" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold border transition flex items-center justify-center gap-2">
+          <span>🏙️</span>
+          <span class="truncate">Cities of the Future</span>
+        </button>
+        <button data-tab="asean" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold border transition flex items-center justify-center gap-2">
+          <span>✈️</span>
+          <span class="truncate">Traveling in ASEAN</span>
+        </button>
+        <button data-tab="warming" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold border transition flex items-center justify-center gap-2">
+          <span>🌍</span>
+          <span class="truncate">Global Warming</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex-1">
+    <div id="topic-content" class="space-y-8 animate-fade-slide">
+      <!-- Hero Banner -->
+      <section id="hero-banner" class="rounded-3xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden transition-colors duration-300">
+        <div class="relative z-10 max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-xs font-semibold uppercase tracking-wider mb-3">
+            <span id="hero-badge">Topic 1</span>
+          </div>
+          <h2 id="hero-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight"></h2>
+          <p id="hero-subtitle" class="mt-2 text-sm sm:text-base text-white/90 leading-relaxed"></p>
+          <div class="mt-5 flex flex-wrap gap-3">
+            <button id="toggle-transcript-top" class="px-4 py-2 rounded-xl bg-white text-slate-900 text-sm font-bold hover:bg-slate-100 transition shadow-sm">
+              💬 View Dialogue Transcript
+            </button>
+          </div>
+        </div>
+        <!-- Decorative circles -->
+        <div class="pointer-events-none absolute -right-12 -top-12 w-52 h-52 rounded-full bg-white/10"></div>
+        <div class="pointer-events-none absolute right-20 -bottom-16 w-40 h-40 rounded-full bg-white/10"></div>
+      </section>
+
+      <!-- Key Points Summary Grid -->
+      <section>
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Key Discussion Takeaways</h3>
+            <p class="text-xs sm:text-sm text-slate-500">Main ideas from the conversation.</p>
+          </div>
+        </div>
+        <div id="highlights-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Injected by JS -->
+        </div>
+      </section>
+
+      <!-- Collapsible Conversation Transcript -->
+      <section id="transcript-section" class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="w-full px-6 py-4 flex flex-wrap items-center justify-between gap-3 hover:bg-slate-50 transition">
+          <button id="transcript-header-btn" class="flex-1 flex items-center gap-3 text-left min-w-0">
+            <span class="text-xl">💬</span>
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">Conversation Transcript</h3>
+              <p class="text-xs text-slate-500">Switch who "Me" is to align and highlight their messages on the right</p>
+            </div>
+          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Switch "Me" perspective button group -->
+            <div class="flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200" role="group" aria-label="View conversation as">
+              <span class="text-[11px] font-bold text-slate-500 px-1.5 uppercase tracking-wide">Me:</span>
+              <button type="button" data-me="Kiên" class="me-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition">Kiên</button>
+              <button type="button" data-me="Thoại" class="me-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition">Thoại</button>
+              <button type="button" data-me="Khánh" class="me-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition">Khánh</button>
+            </div>
+            <button
+              type="button"
+              id="toggle-vi-btn"
+              class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 transition flex items-center gap-1.5 shadow-sm"
+              aria-pressed="true"
+              title="Toggle Vietnamese translations"
+            >
+              <span>🇻🇳</span>
+              <span id="toggle-vi-label">Hide Vietnamese</span>
+            </button>
+            <button
+              type="button"
+              id="transcript-collapse-btn"
+              class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 transition flex items-center gap-1.5"
+              aria-label="Collapse or expand transcript"
+            >
+              <span id="transcript-toggle-label" class="text-xs font-semibold text-slate-500 hidden sm:inline">Collapse</span>
+              <svg id="transcript-chevron" class="w-5 h-5 text-slate-500 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="transcript-body" class="border-t border-slate-100 bg-slate-50/70 px-4 sm:px-6 py-5 max-h-[560px] overflow-y-auto custom-scroll space-y-4">
+          <!-- Chat bubbles injected by JS -->
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-5 mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p>Discussion Hub — All 3 English Conversation Topics</p>
+      <p>Tip: Click Kiên, Thoại, or Khánh to switch your perspective in the chat.</p>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. DATA: All 3 Topics, Key Highlights, and Full Dialogues
+    // =========================================================================
+    // 1. DATA: All 3 Topics, Key Highlights, Full Dialogues, and Idea Chips
+    // =========================================================================
+    const TOPICS = {
+      cities: {
+        id: 'cities',
+        badge: 'Topic 1 • Environment & Urban Design',
+        title: 'Cities of the Future (Green Future City)',
+        subtitle:
+          'Kiên, Khánh, and Thoại imagine Green Future City near Da Nang, by the sea—using smart technology to protect nature, improve transport, and create a peaceful environment.',
+        prompt:
+          'If you could choose any city to live in the future, what would Green Future City need most to make life smarter, healthier, and more comfortable?',
+        theme: {
+          brandBg: 'bg-teal-600',
+          heroBg: 'bg-gradient-to-br from-teal-600 via-emerald-600 to-teal-700',
+          tabActive: 'bg-teal-50 border-teal-500 text-teal-800 shadow-sm',
+          tabInactive: 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50',
+          promptBox: 'bg-teal-50 border-teal-200 text-teal-900',
+          btnBg: 'bg-teal-600 hover:bg-teal-700',
+          chipBg: 'bg-teal-50 text-teal-700 border-teal-200 hover:bg-teal-100',
+          cardAccent: 'border-l-4 border-l-teal-500',
+          focusRing: 'focus:ring-teal-500',
+          badgeBg: 'bg-teal-100 text-teal-800',
+        },
+        highlights: [
+          {
+            icon: '🏙️',
+            title: 'Concept',
+            desc: '"Green Future City" near Da Nang, by the sea — using technology to protect nature.',
+          },
+          {
+            icon: '🌳',
+            title: 'Environment',
+            desc: 'Large parks, bike paths, solar-energy homes, and cleaner air for spending time outdoors.',
+          },
+          {
+            icon: '🚆',
+            title: 'Smart Transport',
+            desc: 'Electric buses, smart trains, safe cycling lanes to school, and smart traffic lights to reduce jams.',
+          },
+          {
+            icon: '🏡',
+            title: 'Lifestyle',
+            desc: 'Smart homes that save electricity and help with studying, plus relaxing coastal & park living.',
+          },
+        ],
+        chips: [
+          'Green Future City',
+          'smart cities',
+          'solar energy',
+          'electric buses',
+          'smart trains',
+          'smart traffic lights',
+          'bike paths',
+          'green spaces',
+          'smart home',
+          'peaceful environment',
+          'cleaner air',
+          'near Da Nang',
+        ],
+        dialogue: [
+          {
+            speaker: 'Kiên',
+            text: 'Hey, guys! If you could choose any city to live in the future, what kind of city would you choose?',
+            vi: 'Này các cậu! Nếu được chọn bất kỳ thành phố nào để sống trong tương lai, các cậu sẽ chọn kiểu thành phố như thế nào?',
+          },
+          {
+            speaker: 'Khánh',
+            text: 'I’d choose a city with lots of green spaces. I love being outdoors. What about you, Thoại?',
+            vi: 'Tớ sẽ chọn một thành phố có thật nhiều không gian xanh. Tớ thích ở ngoài trời. Còn cậu thì sao, Thoại?',
+          },
+          {
+            speaker: 'Thoại',
+            text: 'I’d love to live in a city called Green Future City. I imagine it being built near Da Nang, by the sea.',
+            vi: 'Tớ muốn sống ở một thành phố tên là Thành phố Tương lai Xanh. Tớ tưởng tượng nó được xây gần Đà Nẵng, ngay bên bờ biển.',
+          },
+          {
+            speaker: 'Kiên',
+            text: 'That sounds cool! Where did you get the idea for this city?',
+            vi: 'Nghe ngầu đấy! Cậu lấy ý tưởng về thành phố này ở đâu thế?',
+          },
+          {
+            speaker: 'Khánh',
+            text: 'Yeah, did you read about it somewhere, or did you come up with the idea yourself?',
+            vi: 'Ừ, cậu đọc về nó ở đâu à, hay tự cậu nghĩ ra vậy?',
+          },
+          {
+            speaker: 'Thoại',
+            text: 'I watched a video about smart cities online. It gave me the idea of creating a city that uses technology to protect nature.',
+            vi: 'Tớ xem một video về các thành phố thông minh trên mạng. Nó cho tớ ý tưởng tạo ra một thành phố dùng công nghệ để bảo vệ thiên nhiên.',
+          },
+          {
+            speaker: 'Kiên',
+            text: 'So, what makes your city different from the cities we live in today?',
+            vi: 'Vậy điều gì làm thành phố của cậu khác với những thành phố chúng ta đang sống hiện nay?',
+          },
+          {
+            speaker: 'Khánh',
+            text: 'I’m also curious about the environment. Would there be enough parks and trees for everyone?',
+            vi: 'Tớ cũng tò mò về môi trường nữa. Liệu có đủ công viên và cây xanh cho mọi người không?',
+          },
+          {
+            speaker: 'Thoại',
+            text: 'Of course! There would be large parks, bike paths and homes that use solar energy. People could enjoy cleaner air and spend more time outside.',
+            vi: 'Tất nhiên rồi! Sẽ có những công viên rộng lớn, làn đường dành cho xe đạp và những ngôi nhà dùng năng lượng mặt trời. Mọi người có thể tận hưởng không khí trong lành hơn và dành nhiều thời gian ở ngoài trời hơn.',
+          },
+          {
+            speaker: 'Kiên',
+            text: 'I like that idea. But how would people travel around the city? I don’t want to spend hours in traffic.',
+            vi: 'Tớ thích ý tưởng đó. Nhưng mọi người sẽ đi lại quanh thành phố bằng cách nào? Tớ không muốn tốn hàng giờ vì kẹt xe đâu.',
+          },
+          {
+            speaker: 'Khánh',
+            text: 'Maybe people could take electric buses or smart trains. I’d prefer cycling to school if the streets were safe.',
+            vi: 'Có thể mọi người sẽ đi xe buýt điện hoặc tàu thông minh. Tớ thích đạp xe đi học hơn nếu đường phố an toàn.',
+          },
+          {
+            speaker: 'Thoại',
+            text: 'Exactly! The city could also have smart traffic lights to reduce traffic jams and make travelling faster.',
+            vi: 'Chính xác! Thành phố cũng có thể có đèn giao thông thông minh để giảm ùn tắc và giúp việc đi lại nhanh hơn.',
+          },
+          {
+            speaker: 'Kiên',
+            text: 'That would make daily life much easier. I’d also love to have a smart home that saves electricity and helps me study.',
+            vi: 'Điều đó sẽ giúp cuộc sống hằng ngày dễ dàng hơn nhiều. Tớ cũng muốn có một ngôi nhà thông minh biết tiết kiệm điện và giúp tớ học bài.',
+          },
+          {
+            speaker: 'Khánh',
+            text: 'For me, the best part would be living close to nature. After a long day at school, I could relax in the park.',
+            vi: 'Với tớ, điều tuyệt vời nhất là được sống gần gũi với thiên nhiên. Sau một ngày dài ở trường, tớ có thể thư giãn trong công viên.',
+          },
+          {
+            speaker: 'Thoại',
+            text: 'I’d choose this city because it combines modern technology with a peaceful environment. I think it would be a great place to grow up.',
+            vi: 'Tớ chọn thành phố này vì nó kết hợp công nghệ hiện đại với môi trường yên bình. Tớ nghĩ đó sẽ là một nơi tuyệt vời để lớn lên.',
+          },
+          {
+            speaker: 'Kiên',
+            text: 'Same here. I hope future cities won’t just be smarter but also healthier and more comfortable for everyone.',
+            vi: 'Tớ cũng vậy. Tớ hy vọng các thành phố tương lai không chỉ thông minh hơn mà còn lành mạnh và thoải mái hơn cho tất cả mọi người.',
+          },
+          {
+            speaker: 'Khánh',
+            text: 'Me too! If they ever build a city like that, we should visit it together.',
+            vi: 'Tớ cũng thế! Nếu người ta xây được một thành phố như vậy, chúng mình nhất định phải đi thăm cùng nhau.',
+          },
+          {
+            speaker: 'Thoại',
+            text: 'Definitely! Maybe one day, we’ll even live there and ride our bikes along the coast after school.',
+            vi: 'Chắc chắn rồi! Biết đâu một ngày nào đó, chúng mình còn sống ở đó và đạp xe dọc bờ biển sau giờ học nữa.',
+          },
+        ],
+      },
+
+      asean: {
+        id: 'asean',
+        badge: 'Topic 2 • Culture & Travel',
+        title: 'Traveling in ASEAN (Bangkok)',
+        subtitle:
+          'Khánh shares an unforgettable five-day family trip to Bangkok, Thailand, sparking excitement among Thoại and Kiên to plan a group trip after graduation.',
+        prompt:
+          'Would you like to visit Bangkok or another ASEAN country with friends? What would you be most excited to see or try?',
+        theme: {
+          brandBg: 'bg-amber-500',
+          heroBg: 'bg-gradient-to-br from-amber-500 via-orange-500 to-amber-600',
+          tabActive: 'bg-amber-50 border-amber-500 text-amber-900 shadow-sm',
+          tabInactive: 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50',
+          promptBox: 'bg-amber-50 border-amber-200 text-amber-900',
+          btnBg: 'bg-amber-600 hover:bg-amber-700',
+          chipBg: 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100',
+          cardAccent: 'border-l-4 border-l-amber-500',
+          focusRing: 'focus:ring-amber-500',
+          badgeBg: 'bg-amber-100 text-amber-800',
+        },
+        highlights: [
+          {
+            icon: '🛕',
+            title: 'Highlights',
+            desc: 'Five-day family tour with magnificent golden temples, modern shopping malls, and lively floating markets.',
+          },
+          {
+            icon: '🍜',
+            title: 'Food & Culture',
+            desc: 'Authentic Pad Thai, mango sticky rice, taking photos, and buying souvenirs.',
+          },
+          {
+            icon: '😊',
+            title: 'Atmosphere',
+            desc: 'Welcoming locals, reasonable prices, and an energetic vibe.',
+          },
+          {
+            icon: '🎓',
+            title: 'Future Plan',
+            desc: 'Going together after graduation.',
+          },
+        ],
+        chips: [
+          'ASEAN',
+          'unforgettable trip',
+          'golden temples',
+          'floating markets',
+          'Pad Thai',
+          'mango sticky rice',
+          'welcoming locals',
+          'reasonable prices',
+          'energetic atmosphere',
+          'travel list',
+          'souvenirs',
+          'after graduation',
+        ],
+        dialogue: [
+          {
+            speaker: 'Khánh',
+            text: 'Hey guys! Have you ever visited any country in ASEAN? I went to Bangkok, Thailand last summer, and it was an unforgettable trip.',
+            vi: 'Này các cậu! Các cậu đã từng đến thăm nước nào trong khối ASEAN chưa? Hè năm ngoái tớ đi Bangkok, Thái Lan, và đó là một chuyến đi không thể quên.',
+          },
+          {
+            speaker: 'Thoại',
+            text: 'Oh, really? That sounds exciting! Who did you go with? I’ve always wanted to travel abroad with a group instead of going alone.',
+            vi: 'Ồ, thật á? Nghe thú vị thế! Cậu đi với ai vậy? Tớ luôn muốn đi du lịch nước ngoài theo nhóm thay vì đi một mình.',
+          },
+          {
+            speaker: 'Kiên',
+            text: 'Same here! Bangkok is super famous. When you went there, what did you see, and did it look as lively as in the photos online?',
+            vi: 'Tớ cũng vậy! Bangkok siêu nổi tiếng luôn. Khi cậu đến đó, cậu đã thấy những gì, và nó có nhộn nhịp như trên ảnh mạng không?',
+          },
+          {
+            speaker: 'Khánh',
+            text: 'I traveled with my family—my parents and my sister—on a five-day tour. We saw magnificent golden temples, modern shopping malls, and very lively floating markets.',
+            vi: 'Tớ đi cùng gia đình—bố mẹ và chị/em gái—theo tour năm ngày. Tụi tớ đã tham quan những ngôi chùa vàng tráng lệ, các trung tâm mua sắm hiện đại và những khu chợ nổi rất nhộn nhịp.',
+          },
+          {
+            speaker: 'Thoại',
+            text: 'That must have been impressive! Besides sightseeing, what did you do there? Did you get a chance to explore the local culture and try new things?',
+            vi: 'Chắc hẳn ấn tượng lắm! Ngoài ngắm cảnh ra, cậu còn làm gì ở đó nữa? Cậu có dịp khám phá văn hóa địa phương và thử những điều mới mẻ không?',
+          },
+          {
+            speaker: 'Kiên',
+            text: 'Yeah, I\'m especially curious about the food! I heard Thai street food is amazing. How did you like the place overall after five days?',
+            vi: 'Ừ, tớ đặc biệt tò mò về đồ ăn! Tớ nghe nói đồ ăn đường phố Thái Lan ngon tuyệt. Nhìn chung cậu thấy nơi đó thế nào sau năm ngày?',
+          },
+          {
+            speaker: 'Khánh',
+            text: 'We took loads of photos, bought souvenirs, and tried authentic Pad Thai and mango sticky rice. I loved it because the locals were welcoming and prices were reasonable.',
+            vi: 'Tụi tớ chụp cả đống ảnh, mua quà lưu niệm, và thử món Pad Thai cùng xôi xoài chuẩn vị. Tớ rất thích vì người dân địa phương thân thiện và giá cả hợp lý.',
+          },
+          {
+            speaker: 'Thoại',
+            text: 'You\'re making me hungry! With so many great experiences, would you recommend Thailand to us if we ever plan a trip together someday?',
+            vi: 'Cậu làm tớ đói bụng rồi đấy! Với nhiều trải nghiệm tuyệt vời như vậy, cậu có khuyên tụi tớ nên đi Thái Lan nếu một ngày nào đó tụi mình lên kế hoạch đi cùng nhau không?',
+          },
+          {
+            speaker: 'Kiên',
+            text: 'Definitely tell us the best time to go! If it’s affordable and fun, I’ll add Bangkok to my travel list and start saving up right away.',
+            vi: 'Nhất định phải cho tụi tớ biết thời điểm đi đẹp nhất nhé! Nếu vừa túi tiền mà lại vui, tớ sẽ thêm Bangkok vào danh sách du lịch và bắt đầu tiết kiệm ngay.',
+          },
+          {
+            speaker: 'Khánh',
+            text: 'Yes, I definitely recommend it! The atmosphere is energetic and there’s so much to enjoy. It would be awesome if the three of us could go after graduation.',
+            vi: 'Có chứ, tớ chắc chắn khuyên các cậu nên đi! Không khí ở đó rất sôi động và có nhiều thứ để tận hưởng. Sẽ thật tuyệt nếu ba đứa mình có thể đi cùng nhau sau khi tốt nghiệp.',
+          },
+        ],
+      },
+
+      warming: {
+        id: 'warming',
+        badge: 'Topic 3 • Climate & Action',
+        title: 'Global Warming',
+        subtitle:
+          'Kiên, Thoại, and Khánh discuss unusually long heatwaves, the human causes behind climate change, serious environmental effects, and practical solutions for everyone.',
+        prompt:
+          'What do you think is the most urgent effect of global warming, and what small action can you take this week?',
+        theme: {
+          brandBg: 'bg-indigo-600',
+          heroBg: 'bg-gradient-to-br from-indigo-600 via-sky-600 to-indigo-700',
+          tabActive: 'bg-indigo-50 border-indigo-500 text-indigo-800 shadow-sm',
+          tabInactive: 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50',
+          promptBox: 'bg-indigo-50 border-indigo-200 text-indigo-900',
+          btnBg: 'bg-indigo-600 hover:bg-indigo-700',
+          chipBg: 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100',
+          cardAccent: 'border-l-4 border-l-indigo-500',
+          focusRing: 'focus:ring-indigo-500',
+          badgeBg: 'bg-indigo-100 text-indigo-800',
+        },
+        highlights: [
+          {
+            icon: '🏭',
+            title: 'Causes',
+            desc: 'Burning fossil fuels (coal, oil, gas), greenhouse gases, and deforestation.',
+          },
+          {
+            icon: '🌊',
+            title: 'Effects',
+            desc: 'Long heatwaves, melting ice caps, rising sea levels, extreme weather (storms, floods, droughts), threatening farming, wildlife, and coastal homes.',
+          },
+          {
+            icon: '⚡',
+            title: 'Gov Solutions',
+            desc: 'Switch to renewable energy (solar and wind power) and protect existing forests.',
+          },
+          {
+            icon: '🚲',
+            title: 'Student Actions',
+            desc: 'Save electricity, use public transport or bicycles, and reduce plastic waste.',
+          },
+        ],
+        chips: [
+          'global warming',
+          'heatwaves',
+          'fossil fuels',
+          'greenhouse gases',
+          'deforestation',
+          'carbon dioxide',
+          'melting ice caps',
+          'rising sea levels',
+          'extreme weather',
+          'renewable energy',
+          'solar and wind power',
+          'plastic waste',
+        ],
+        dialogue: [
+          {
+            speaker: 'Kiên',
+            text: 'Hey guys, have you noticed how hot the weather has been lately? I think global warming is getting out of hand. What do you think?',
+            vi: 'Này các cậu, gần đây các cậu có để ý thời tiết nóng thế nào không? Tớ nghĩ biến đổi khí hậu (nóng lên toàn cầu) đang vượt ngoài tầm kiểm soát rồi. Các cậu nghĩ sao?',
+          },
+          {
+            speaker: 'Thoại',
+            text: 'I totally agree. In fact, we can already feel the Earth getting hotter every year, especially with the unusually long heatwaves lately.',
+            vi: 'Tớ hoàn toàn đồng ý. Thực tế là chúng ta đã có thể cảm nhận Trái Đất nóng lên mỗi năm, nhất là với những đợt nắng nóng kéo dài bất thường gần đây.',
+          },
+          {
+            speaker: 'Khánh',
+            text: 'Yeah, it’s really concerning. But what do you guys think are the main causes of it?',
+            vi: 'Ừ, thực sự rất đáng lo ngại. Nhưng các cậu nghĩ đâu là những nguyên nhân chính gây ra chuyện này?',
+          },
+          {
+            speaker: 'Kiên',
+            text: 'Mostly human activities, I’d say. Burning fossil fuels like coal, oil, and gas for electricity and transport releases a huge amount of greenhouse gases.',
+            vi: 'Tớ nghĩ chủ yếu là do hoạt động của con người. Việc đốt nhiên liệu hóa thạch như than đá, dầu mỏ và khí đốt để tạo điện và giao thông thải ra một lượng lớn khí nhà kính.',
+          },
+          {
+            speaker: 'Thoại',
+            text: 'Right, and deforestation makes it even worse because fewer trees mean less carbon dioxide is absorbed from the air.',
+            vi: 'Đúng rồi, và nạn phá rừng còn làm mọi thứ tệ hơn vì ít cây xanh nghĩa là lượng khí CO2 được hấp thụ từ không khí sẽ ít đi.',
+          },
+          {
+            speaker: 'Khánh',
+            text: 'True. And because of that, the effects are pretty serious—like melting ice caps, rising sea levels, and more extreme weather such as storms, floods, and droughts.',
+            vi: 'Đúng vậy. Và vì thế, hậu quả khá nghiêm trọng—như băng tan ở hai cực, mực nước biển dâng cao, và thời tiết cực đoan hơn như bão, lũ lụt và hạn hán.',
+          },
+          {
+            speaker: 'Kiên',
+            text: 'Definitely. It doesn’t just affect nature, it also threatens farming, wildlife, and people’s homes, especially in coastal areas.',
+            vi: 'Chắc chắn rồi. Nó không chỉ ảnh hưởng đến thiên nhiên mà còn đe dọa nông nghiệp, động vật hoang dã và nhà cửa của người dân, đặc biệt là ở các vùng ven biển.',
+          },
+          {
+            speaker: 'Thoại',
+            text: 'So, how can we solve this problem? Governments should switch to renewable energy like solar and wind power, and protect existing forests.',
+            vi: 'Vậy chúng ta có thể giải quyết vấn đề này bằng cách nào? Chính phủ nên chuyển sang năng lượng tái tạo như điện mặt trời và điện gió, đồng thời bảo vệ các khu rừng hiện có.',
+          },
+          {
+            speaker: 'Khánh',
+            text: 'I agree, and as students, we can start with small actions too—like saving electricity, using public transport or bicycles, and reducing plastic waste.',
+            vi: 'Tớ đồng ý, và là học sinh, chúng ta cũng có thể bắt đầu từ những hành động nhỏ—như tiết kiệm điện, đi phương tiện công cộng hoặc xe đạp, và giảm rác thải nhựa.',
+          },
+          {
+            speaker: 'Kiên',
+            text: 'Good point! If everyone takes responsibility, we can definitely slow down global warming.',
+            vi: 'Ý hay đấy! Nếu ai cũng có trách nhiệm, chúng ta chắc chắn có thể làm chậm lại sự nóng lên toàn cầu.',
+          },
+        ],
+      },
+    };
+
+    // Avatar colors per character
+    const CHARACTER_STYLES = {
+      Kiên: { bg: 'bg-sky-600', bubble: 'bg-sky-50 border-sky-200', name: 'text-sky-800', align: 'justify-start' },
+      Khánh: { bg: 'bg-emerald-600', bubble: 'bg-emerald-50 border-emerald-200', name: 'text-emerald-800', align: 'justify-end' },
+      Thoại: { bg: 'bg-violet-600', bubble: 'bg-violet-50 border-violet-200', name: 'text-violet-800', align: 'justify-start' },
+    };
+
+    // =========================================================================
+    // 2. STATE
+    // =========================================================================
+    let currentTab = 'cities';
+    let currentMe = 'Khánh';
+    let isTranscriptOpen = true;
+    let showVietnamese = true;
+
+    // =========================================================================
+    // 3. HELPERS
+    // =========================================================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors =
+        type === 'error'
+          ? 'bg-rose-600 text-white'
+          : type === 'info'
+          ? 'bg-slate-800 text-white'
+          : 'bg-emerald-600 text-white';
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-sm font-semibold flex items-center gap-2 transition-all duration-300 ${colors}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2200);
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // =========================================================================
+    // 4. RENDERING FUNCTIONS
+    // =========================================================================
+    function updateMeButtons() {
+      document.querySelectorAll('.me-btn').forEach((btn) => {
+        const isActive = btn.dataset.me === currentMe;
+        const style = CHARACTER_STYLES[btn.dataset.me];
+        if (isActive) {
+          btn.className = `me-btn px-2.5 py-1 rounded-lg text-xs font-bold text-white shadow-sm transition ${style.bg}`;
+        } else {
+          btn.className = 'me-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-white transition';
+        }
+      });
+    }
+
+    function renderTranscript() {
+      const topic = TOPICS[currentTab];
+      const transcriptBody = document.getElementById('transcript-body');
+      transcriptBody.innerHTML = topic.dialogue
+        .map((line) => {
+          const style = CHARACTER_STYLES[line.speaker] || CHARACTER_STYLES['Kiên'];
+          const initial = line.speaker.charAt(0).toUpperCase();
+          const isMe = line.speaker === currentMe;
+          return `
+            <div class="flex items-start gap-2.5 ${isMe ? 'flex-row-reverse' : ''}">
+              <div class="w-8 h-8 rounded-full ${style.bg} text-white text-xs font-bold flex items-center justify-center shrink-0 shadow-sm ${
+                isMe ? 'ring-2 ring-offset-2 ring-slate-300' : ''
+              }" title="${escapeHTML(line.speaker)}${isMe ? ' (Me)' : ''}">
+                ${escapeHTML(initial)}
+              </div>
+              <div class="max-w-[82%] sm:max-w-[75%] rounded-2xl px-4 py-2.5 border ${style.bubble} ${
+                isMe ? 'ring-1 ring-slate-900/10 shadow-sm' : 'shadow-xs'
+              }">
+                <div class="flex items-center gap-1.5 text-xs font-bold ${style.name} mb-0.5 ${isMe ? 'justify-end' : ''}">
+                  <span>${escapeHTML(line.speaker)}</span>
+                  ${
+                    isMe
+                      ? '<span class="px-1.5 py-0.5 rounded bg-white/80 text-[10px] font-bold text-slate-700 border border-slate-200">Me</span>'
+                      : ''
+                  }
+                </div>
+                <p class="text-sm text-slate-800 leading-relaxed">${escapeHTML(line.text)}</p>
+                ${
+                  line.vi
+                    ? `<p class="vi-translation mt-2 pt-2 border-t border-black/5 text-xs sm:text-[13px] italic text-slate-500 leading-relaxed ${
+                        showVietnamese ? '' : 'hidden'
+                      }">${escapeHTML(line.vi)}</p>`
+                    : ''
+                }
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderTopic(tabId) {
+      currentTab = tabId;
+      const topic = TOPICS[tabId];
+      const t = topic.theme;
+
+      // Update header icon color
+      const brandIcon = document.getElementById('brand-icon');
+      brandIcon.className = `w-10 h-10 rounded-xl text-white flex items-center justify-center shadow-sm transition-colors duration-300 ${t.brandBg}`;
+
+      // Update tab button styles
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const isActive = btn.dataset.tab === tabId;
+        btn.className = `tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold border transition flex items-center justify-center gap-2 ${
+          isActive ? t.tabActive : t.tabInactive
+        }`;
+      });
+
+      // Re-trigger subtle fade animation
+      const container = document.getElementById('topic-content');
+      container.classList.remove('animate-fade-slide');
+      void container.offsetWidth; // force reflow
+      container.classList.add('animate-fade-slide');
+
+      // Hero Banner
+      document.getElementById('hero-banner').className = `rounded-3xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden transition-colors duration-300 ${t.heroBg}`;
+      document.getElementById('hero-badge').textContent = topic.badge;
+      document.getElementById('hero-title').textContent = topic.title;
+      document.getElementById('hero-subtitle').textContent = topic.subtitle;
+
+      // Key Highlights Grid
+      const highlightsGrid = document.getElementById('highlights-grid');
+      highlightsGrid.innerHTML = topic.highlights
+        .map(
+          (item) => `
+          <article class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm hover:shadow-md transition ${t.cardAccent}">
+            <div class="flex items-start gap-3">
+              <div class="text-2xl leading-none mt-0.5">${item.icon}</div>
+              <div>
+                <h4 class="text-sm font-bold text-slate-900">${escapeHTML(item.title)}</h4>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">${escapeHTML(item.desc)}</p>
+              </div>
+            </div>
+          </article>
+        `
+        )
+        .join('');
+
+      updateMeButtons();
+      renderTranscript();
+    }
+
+    // =========================================================================
+    // 5. EVENT LISTENERS
+    // =========================================================================
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.tab !== currentTab) {
+          renderTopic(btn.dataset.tab);
+        }
+      });
+    });
+
+    // Switch "Me" between Kiên, Thoại, and Khánh
+    document.querySelectorAll('.me-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.me !== currentMe) {
+          currentMe = btn.dataset.me;
+          updateMeButtons();
+          renderTranscript();
+          showToast(`Viewing chat as ${currentMe} (Me)`, 'info');
+        }
+      });
+    });
+
+    // Transcript collapse/expand & Vietnamese toggle
+    const transcriptHeaderBtn = document.getElementById('transcript-header-btn');
+    const transcriptCollapseBtn = document.getElementById('transcript-collapse-btn');
+    const transcriptBody = document.getElementById('transcript-body');
+    const transcriptChevron = document.getElementById('transcript-chevron');
+    const transcriptLabel = document.getElementById('transcript-toggle-label');
+    const toggleViBtn = document.getElementById('toggle-vi-btn');
+    const toggleViLabel = document.getElementById('toggle-vi-label');
+
+    function setTranscriptOpen(open) {
+      isTranscriptOpen = open;
+      transcriptBody.classList.toggle('hidden', !open);
+      transcriptChevron.classList.toggle('rotate-180', open);
+      transcriptLabel.textContent = open ? 'Collapse' : 'Expand';
+    }
+
+    transcriptHeaderBtn.addEventListener('click', () => setTranscriptOpen(!isTranscriptOpen));
+    transcriptCollapseBtn.addEventListener('click', () => setTranscriptOpen(!isTranscriptOpen));
+
+    toggleViBtn.addEventListener('click', () => {
+      showVietnamese = !showVietnamese;
+      toggleViBtn.setAttribute('aria-pressed', String(showVietnamese));
+      toggleViLabel.textContent = showVietnamese ? 'Hide Vietnamese' : 'Show Vietnamese';
+      document.querySelectorAll('.vi-translation').forEach((el) => {
+        el.classList.toggle('hidden', !showVietnamese);
+      });
+    });
+
+    document.getElementById('toggle-transcript-top').addEventListener('click', () => {
+      setTranscriptOpen(true);
+      document.getElementById('transcript-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    // Initial render
+    window.onload = function () {
+      renderTopic('cities');
+    };
+  </script>
+</body>
+</html>
